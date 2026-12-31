@@ -1,0 +1,67 @@
+/* Nocturne Discord Chat Exporter: the few things drawn on Discord's own page. */
+#nx-host[hidden] { display: none !important; }
+#nx-host { position: fixed; top: 12px; right: 12px; z-index: 10005; animation: nx-in .22s cubic-bezier(.23, 1, .32, 1); transition: transform .5s cubic-bezier(.23, 1, .32, 1), opacity .35s ease; }
+#nx-host.tucked { transform: translateX(calc(100% + 28px)); opacity: 0; pointer-events: none; }
+#nx-host.out { animation: nx-out .18s ease-in forwards; pointer-events: none; }
+@keyframes nx-in { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+@keyframes nx-out { to { opacity: 0; transform: translateY(-6px) scale(.98); } }
+
+.nx-hbtn { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin: 0 8px; cursor: pointer;
+  color: var(--interactive-normal, var(--interactive-icon-default, #b5bac1)); transition: color .12s; }
+.nx-hbtn:hover, .nx-hbtn:focus-visible { color: var(--interactive-hover, var(--interactive-icon-hover, #dbdee1)); outline: none; }
+.nx-hbtn svg { width: 22px; height: 22px; }
+
+html.nx-picking li[id^="chat-messages-"] { cursor: pointer; }
+html.nx-picking li[id^="chat-messages-"]:hover { box-shadow: inset 3px 0 0 rgba(143, 109, 255, .55); background: rgba(143, 109, 255, .05); }
+html.nx-picking li[id^="chat-messages-"].nx-picked { box-shadow: inset 3px 0 0 #8f6dff; background: rgba(143, 109, 255, .13); }
+
+/* the glow around the chat while it exports */
+@property --nx-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+#nx-glow { position: fixed; z-index: 10004; pointer-events: none; border-radius: 12px; overflow: hidden; animation: nx-glow-in .5s cubic-bezier(.23, 1, .32, 1); }
+#nx-glow.out { animation: nx-glow-out .45s ease forwards; }
+@keyframes nx-glow-in { from { opacity: 0; } }
+@keyframes nx-glow-out { to { opacity: 0; } }
+#nx-glow .nx-ring { position: absolute; inset: 0; border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(143, 109, 255, .35), inset 0 0 70px -18px rgba(143, 109, 255, .55); transition: box-shadow .4s; }
+#nx-glow .nx-ring::before { content: ""; position: absolute; inset: 0; padding: 2px; border-radius: inherit;
+  background: conic-gradient(from var(--nx-a), transparent 0 55%, rgba(184, 163, 255, .9) 72%, #8f6dff 82%, transparent 96%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: nx-spin 3.4s linear infinite; }
+@keyframes nx-spin { to { --nx-a: 360deg; } }
+#nx-glow .nx-scan { position: absolute; left: 0; right: 0; top: 0; height: 240px;
+  background: linear-gradient(to top, transparent, rgba(143, 109, 255, .035) 45%, rgba(184, 163, 255, .09) 85%, transparent);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  animation: nx-scan 3.2s cubic-bezier(.45, 0, .55, 1) infinite; }
+@keyframes nx-scan { from { transform: translateY(calc(100vh)); } to { transform: translateY(-170px); } }
+#nx-glow .nx-chip { position: absolute; top: 14px; left: var(--cx, 50%); transform: translateX(-50%); display: flex; align-items: center; gap: 9px; max-width: calc(100% - 40px);
+  padding: 8px 14px 8px 10px; border-radius: 12px; white-space: nowrap; color: #f3f0fb; font: 600 13px/1.2 var(--font-primary, "gg sans", "Segoe UI", sans-serif);
+  background: rgba(13, 10, 28, .92); border: 1px solid rgba(184, 163, 255, .32); box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .7), 0 0 24px -6px rgba(143, 109, 255, .5);
+  backdrop-filter: blur(8px); animation: nx-chip-in .5s cubic-bezier(.34, 1.4, .64, 1); }
+@keyframes nx-chip-in { from { opacity: 0; transform: translate(-50%, -8px) scale(.96); } }
+#nx-glow .nx-chip-t { overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+#nx-glow .nx-chip-i { position: relative; flex: 0 0 18px; width: 18px; height: 18px; }
+#nx-glow .nx-spin { position: absolute; inset: 1px; border-radius: 50%; border: 2px solid rgba(184, 163, 255, .25); border-top-color: #b8a3ff; animation: nx-rot .8s linear infinite; }
+@keyframes nx-rot { to { transform: rotate(360deg); } }
+#nx-glow .nx-chip-i svg { position: absolute; inset: 0; width: 18px; height: 18px; padding: 2px; border-radius: 50%; background: #8f6dff; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(.5); transition: opacity .2s, transform .35s cubic-bezier(.34, 1.4, .64, 1); }
+#nx-glow[data-phase="pack"] .nx-scan { animation-duration: 1.4s; }
+#nx-glow[data-phase="paused"] .nx-scan, #nx-glow[data-phase="paused"] .nx-ring::before { animation-play-state: paused; }
+#nx-glow[data-phase="done"] .nx-scan, #nx-glow[data-phase="bad"] .nx-scan { opacity: 0; transition: opacity .3s; }
+#nx-glow[data-phase="done"] .nx-ring { box-shadow: inset 0 0 0 2px rgba(184, 163, 255, .7), inset 0 0 90px -10px rgba(143, 109, 255, .6); }
+#nx-glow[data-phase="done"] .nx-spin, #nx-glow[data-phase="bad"] .nx-spin { opacity: 0; }
+#nx-glow[data-phase="done"] .nx-chip-i svg { opacity: 1; transform: none; }
+#nx-glow[data-phase="bad"] .nx-ring { box-shadow: inset 0 0 0 1px rgba(255, 95, 138, .5), inset 0 0 70px -18px rgba(255, 95, 138, .45); }
+#nx-glow[data-phase="bad"] .nx-ring::before { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { #nx-glow .nx-scan, #nx-glow .nx-ring::before { animation: none; } }
+
+/* the tab on the right edge while the panel is put away */
+#nx-tab { position: fixed; right: 0; top: 76px; z-index: 10006; display: flex; align-items: center; gap: 9px; padding: 7px 12px 7px 8px; border: 1px solid rgba(184, 163, 255, .32); border-right: 0;
+  border-radius: 14px 0 0 14px; background: rgba(13, 10, 28, .94); color: #f3f0fb; font: 600 12.5px/1 var(--font-primary, "gg sans", "Segoe UI", sans-serif); cursor: pointer;
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .7), 0 0 22px -8px rgba(143, 109, 255, .6); backdrop-filter: blur(8px); font-variant-numeric: tabular-nums;
+  animation: nx-tab-in .5s .45s cubic-bezier(.23, 1, .32, 1) both; transition: padding .2s ease, background .2s ease; }
+#nx-tab:hover { padding-right: 16px; background: rgba(23, 18, 46, .96); }
+#nx-tab.out { animation: nx-tab-out .35s ease forwards; }
+@keyframes nx-tab-in { from { transform: translateX(100%); opacity: 0; } }
+@keyframes nx-tab-out { to { transform: translateX(100%); opacity: 0; } }
+#nx-tab img { width: 26px; height: 26px; border-radius: 8px; }
+#nx-tab .nx-tab-b { display: flex; align-items: center; gap: 7px; }
+#nx-tab .nx-spin { position: relative; width: 13px; height: 13px; border-radius: 50%; border: 2px solid rgba(184, 163, 255, .25); border-top-color: #b8a3ff; animation: nx-rot .8s linear infinite; }
